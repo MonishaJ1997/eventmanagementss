@@ -1,0 +1,45 @@
+{% extends 'events/base.html' %}
+{% block content %}
+<h2>Events</h2>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-6">
+    <input class="form-control" name="q" placeholder="Search" value="{{ request.GET.q }}">
+  </div>
+  <div class="col-md-3">
+    <select name="upcoming" class="form-select">
+      <option value="">All</option>
+      <option value="upcoming" {% if request.GET.upcoming == 'upcoming' %}selected{% endif %}>Upcoming</option>
+      <option value="past" {% if request.GET.upcoming == 'past' %}selected{% endif %}>Past</option>
+    </select>
+  </div>
+  <div class="col-md-3">
+    <button class="btn btn-primary">Filter</button>
+  </div>
+</form>
+
+<ul class="list-group">
+  {% for event in object_list %}
+    <li class="list-group-item">
+      <h5><a href="{% url 'event-detail' event.pk %}">{{ event.title }}</a></h5>
+      <p>{{ event.location }} — {{ event.date|date:"M d, Y H:i" }}</p>
+      <small>Organizer: {{ event.organizer.username }}</small>
+    </li>
+  {% empty %}
+    <li class="list-group-item">No events found.</li>
+  {% endfor %}
+</ul>
+
+{% if is_paginated %}
+  <nav class="mt-3">
+    <ul class="pagination">
+      {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+      {% endif %}
+      <li class="page-item active"><a class="page-link">{{ page_obj.number }}</a></li>
+      {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+{% endif %}
+{% endblock %}

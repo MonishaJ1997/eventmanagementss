@@ -1,0 +1,28 @@
+{% extends 'events/base.html' %}
+{% block content %}
+<h2>{{ object.title }}</h2>
+<p>{{ object.location }} — {{ object.date|date:"M d, Y H:i" }}</p>
+{% if object.image %}
+  <img src="{{ object.image.url }}" class="img-fluid mb-3" alt="poster">
+{% endif %}
+<p>Organizer: {{ object.organizer.username }}</p>
+
+{% if user.is_authenticated %}
+  <form method="post" action="{% url 'event-register' object.pk %}">
+    {% csrf_token %}
+    <button class="btn btn-success" type="submit">Register</button>
+  </form>
+  <form method="post" action="{% url 'event-unregister' object.pk %}" class="mt-2">
+    {% csrf_token %}
+    <button class="btn btn-danger" type="submit">Unregister</button>
+  </form>
+{% else %}
+  <p><a href="{% url 'admin:login' %}">Login</a> to register.</p>
+{% endif %}
+
+{% if object.organizer == user %}
+  <hr>
+  <a class="btn btn-warning" href="{% url 'event-update' object.pk %}">Edit</a>
+  <a class="btn btn-danger" href="{% url 'event-delete' object.pk %}">Delete</a>
+{% endif %}
+{% endblock %}
